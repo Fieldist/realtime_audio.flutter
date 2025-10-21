@@ -1,5 +1,16 @@
 import AVFoundation
 
+#if os(iOS)
+private extension AVAudioSession {
+    func isCarContext() -> Bool {
+        let outputs = Set(currentRoute.outputs.map(\.portType))
+
+       return outputs.contains(.carAudio)
+            || (outputs.contains(.carAudio) && outputs.contains(.bluetoothHFP))
+    }
+}
+#endif
+
 class RealtimeAudioSession {
   #if os(iOS)
     let instance = AVAudioSession.sharedInstance()
@@ -19,8 +30,13 @@ class RealtimeAudioSession {
         try instance.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try instance.setPreferredInputOrientation(.portrait)
       } else {
-        try instance.setCategory(
-          .playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth, .duckOthers])
+        var options: AVAudioSession.CategoryOptions = [.duckOthers, .defaultToSpeaker]
+
+        if !instance.isCarContext() {
+            options.insert(.allowBluetooth)
+        }
+
+        try instance.setCategory(.playAndRecord, mode: .videoChat, options: options)
         try instance.setPreferredInputOrientation(.portrait)
         try instance.setAllowHapticsAndSystemSoundsDuringRecording(false)
       }
