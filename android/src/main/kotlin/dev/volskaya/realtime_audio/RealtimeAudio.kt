@@ -234,6 +234,8 @@ class RealtimeAudio(
   }
 
   private fun notifyRecorderVolume(volume: Double? = null) {
+    if (isDisposed) return
+
     methodChannel.invokeMethod("recorderVolume", volume ?: -96.0)
   }
 
