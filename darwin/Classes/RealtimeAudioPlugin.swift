@@ -138,9 +138,19 @@ import Foundation
   private func disposeAllInstances() {
     let instances = realtimeAudioInstances
     realtimeAudioInstances = [:]
-    for instance in instances.values {
-      try? instance.dispose()
+
+    if Thread.isMainThread {
+      for instance in instances.values {
+        try? instance.dispose()
+      }
+    } else {
+      DispatchQueue.main.sync {
+        for instance in instances.values {
+          try? instance.dispose()
+        }
+      }
     }
+
   }
 
   static func getRecordPermission() -> RealtimeAudioRecordPermission {
