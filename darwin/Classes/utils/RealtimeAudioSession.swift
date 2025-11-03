@@ -5,7 +5,7 @@ private extension AVAudioSession {
     func isCarContext() -> Bool {
         let outputs = Set(currentRoute.outputs.map(\.portType))
 
-       return outputs.contains(.carAudio)
+       return outputs.contains(.carAudio) || outputs.contains(.carPlay)
             || (outputs.contains(.carAudio) && outputs.contains(.bluetoothHFP))
     }
 }
