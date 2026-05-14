@@ -537,6 +537,18 @@ extension RealtimeAudio {
     try audioEngine.start()
     playBackground()
     playAudio()
+
+    if #available(iOS 15.0, *) {
+      requestVoiceIsolationIfNeeded()
+    }
+  }
+
+  @available(iOS 15.0, *)
+  private func requestVoiceIsolationIfNeeded() {
+    guard AVCaptureDevice.activeMicrophoneMode != .voiceIsolation else { return }
+    DispatchQueue.main.async {
+      AVCaptureDevice.showSystemUserInterface(.microphoneModes)
+    }
   }
 
   private func pause() throws {
