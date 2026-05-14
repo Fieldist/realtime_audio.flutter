@@ -36,10 +36,17 @@ class RealtimeAudioSession {
             options.insert(.allowBluetooth)
         }
 
-        try instance.setCategory(.playAndRecord, mode: .videoChat, options: options)
+        try instance.setCategory(.playAndRecord, mode: .voiceChat, options: options)
         try instance.setPreferredInputOrientation(.portrait)
         try instance.setAllowHapticsAndSystemSoundsDuringRecording(false)
-      }
+
+        // iOS 26 expanded mic modes to third-party apps. The default is Standard,
+        // which applies less noise suppression than the voice processing pipeline
+        // previously did automatically. Explicitly request Voice Isolation.
+        if #available(iOS 15.0, *) {
+            AVCaptureDevice.preferredMicrophoneMode = .voiceIsolation
+        }
+    }
     #endif
   }
 
